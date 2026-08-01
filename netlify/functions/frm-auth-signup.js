@@ -16,7 +16,7 @@ exports.handler = async event => {
       return json(event, 400, {error: 'Password must be at least 10 characters'});
     }
     if (!/^[a-z0-9_]{3,32}$/.test(normalizedHandle)) {
-      return json(event, 400, {error: 'Handle must be 3–32 lowercase letters, numbers, or underscores'});
+      return json(event, 400, {error: 'Forum handle must be 3–32 lowercase letters, numbers, or underscores'});
     }
 
     const supabase = getClient(event);

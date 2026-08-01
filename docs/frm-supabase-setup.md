@@ -1,6 +1,6 @@
-# frm Supabase setup
+# forum Supabase setup
 
-This is the replacement account layer for frm/forum. It deliberately stores
+This is the replacement account layer for forum. It deliberately stores
 frm identities only; it has no Bluesky, AT Protocol, DID, or PDS fields.
 
 ## Create the project

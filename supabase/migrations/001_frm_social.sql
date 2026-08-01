@@ -74,7 +74,7 @@ declare
 begin
   requested_handle = lower(coalesce(new.raw_user_meta_data ->> 'handle', ''));
   if requested_handle = '' then
-    requested_handle = 'frm_' || left(replace(new.id::text, '-', ''), 12);
+    requested_handle = 'forum_' || left(replace(new.id::text, '-', ''), 12);
   end if;
 
   insert into public.profiles (id, handle, display_name)
