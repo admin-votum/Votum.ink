@@ -7,6 +7,9 @@
 [functions."generate-feed"]
   timeout = 300
 
+[functions."universe-feed"]
+  timeout = 30
+
 [[plugins]]
   package = "@netlify/plugin-functions-install-core"
 
