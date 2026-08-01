@@ -24,6 +24,7 @@ exports.handler = async event => {
       email: String(email).trim().toLowerCase(),
       password: String(password),
       options: {
+        emailRedirectTo: 'https://frm.ink',
         data: {
           handle: normalizedHandle,
           display_name: String(displayName || '').trim().slice(0, 64),

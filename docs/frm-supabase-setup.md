@@ -11,6 +11,7 @@ frm identities only; it has no Bluesky, AT Protocol, DID, or PDS fields.
 4. Set the Site URL to `https://frm.ink` and add these redirect URLs:
    - `https://frm.ink/*`
    - `http://localhost:19007/*`
+   The signup function also pins confirmation emails to `https://frm.ink`.
 5. Add these Netlify production environment variables to the `forumweb` site:
 
 ```text
