@@ -11,7 +11,7 @@ exports.handler = async event => {
 
     const {data: profile, error} = await auth.supabase
       .from('profiles')
-      .select('id, handle, display_name, bio, avatar_url, created_at')
+      .select('id, handle, display_name, bio, avatar_url, cover_url, created_at')
       .eq('id', auth.user.id)
       .single();
 
