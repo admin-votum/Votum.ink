@@ -1,7 +1,9 @@
 // Votum Cross-AI Analytics Engine
-// Five minds. One article. Agree to disagree.
+// Several minds. One article. Agree to disagree.
 // Claude · ChatGPT · Gemini · DeepSeek
 // No SDK dependencies — pure fetch
+
+const MODEL_NAMES = ['Claude', 'ChatGPT', 'Gemini', 'DeepSeek'];
 
 function buildScoringPrompt(model) {
   const personalities = {
@@ -55,22 +57,60 @@ function calcOverall(scores) {
   );
 }
 
+/*
+ * Spread is only meaningful relative to the models that actually answered, so
+ * every label carries the real count. A silent model narrows the spread, which
+ * would otherwise make a degraded response look like stronger agreement.
+ */
 function getSpreadSignal(results) {
+  const n = results.length;
+
+  if (n < 2) {
+    return {
+      level: 'insufficient',
+      label: 'Single reading — no spread to report',
+      desc: 'Only one model answered, so there is no disagreement to measure. Read this as one opinion, not a consensus.',
+      color: '#8A4A3A',
+      spread: null,
+      models_count: n,
+    };
+  }
+
   const overalls = results.map(s => s.overall);
   const spread = Math.max(...overalls) - Math.min(...overalls);
-  if (spread < 15) return { level:'consensus', label:'Strong consensus across models', desc:'Five minds largely agree on how to read this piece.', color:'#3A7A4A' };
-  if (spread < 30) return { level:'partial', label:'Partial consensus — some perspectives differ', desc:'Models find different things worth noting. Worth a closer read.', color:'#7A5A2A' };
-  if (spread < 45) return { level:'contested', label:'Models debate this — worth your full attention', desc:'Significant disagreement between perspectives. The debate itself is the signal.', color:'#8A4A3A' };
-  return { level:'debate', label:'Five minds, five readings — this is the interesting one', desc:'Substantial disagreement. Not a warning — an invitation. Read as a judge reads a contested case.', color:'#8A3A6A' };
+  const base = { spread, models_count: n };
+
+  if (spread < 15) return { ...base, level:'consensus', label:`Strong consensus across ${n} models`, desc:`${n} minds largely agree on how to read this piece.`, color:'#3A7A4A' };
+  if (spread < 30) return { ...base, level:'partial', label:'Partial consensus — some perspectives differ', desc:`${n} minds find different things worth noting. Worth a closer read.`, color:'#7A5A2A' };
+  if (spread < 45) return { ...base, level:'contested', label:'Models debate this — worth your full attention', desc:`Significant disagreement across ${n} minds. The debate itself is the signal.`, color:'#8A4A3A' };
+  return { ...base, level:'debate', label:`${n} minds, ${n} readings — this is the interesting one`, desc:'Substantial disagreement. Not a warning — an invitation. Read as a judge reads a contested case.', color:'#8A3A6A' };
 }
 
+/*
+ * Thresholds are proportional rather than absolute: with only three models
+ * answering, a fixed "4 agree" bar can never be met and every article would
+ * read as contested.
+ */
 function getPerspectiveConsensus(results) {
   const leans = results.map(r => r.lean || 'center');
   const counts = leans.reduce((acc, l) => { acc[l]=(acc[l]||0)+1; return acc; }, {});
-  const sorted = Object.entries(counts).sort((a,b) => b[1]-a[1]);
-  if (sorted[0][1] >= 4) return sorted[0][0];
-  if (sorted[0][1] >= 3) return `Leaning ${sorted[0][0]}`;
+  const [topLean, topCount] = Object.entries(counts).sort((a,b) => b[1]-a[1])[0];
+  if (topCount === results.length) return topLean;
+  if (topCount / results.length > 0.5) return `Leaning ${topLean}`;
   return 'Contested — perspectives differ across models';
+}
+
+/**
+ * Model errors are surfaced to the caller so a silent failure is visible rather
+ * than being read as agreement. Anything key-shaped is stripped first, since
+ * provider error bodies can echo the request.
+ */
+function describeFailure(reason) {
+  const message = String(reason?.message || reason || 'unknown error');
+  return message
+    .replace(/(key|token|authorization)=[^&\s"]+/gi, '$1=[redacted]')
+    .replace(/\b(sk|pub)[-_][A-Za-z0-9_-]{8,}/g, '[redacted]')
+    .slice(0, 200);
 }
 
 function parseJSON(text) {
@@ -120,6 +160,7 @@ async function callClaude(title, description, source) {
     })
   });
   const data = await res.json();
+  if (!data.content?.[0]?.text) throw new Error(`Claude returned no text (${data.error?.message || res.status})`);
   const parsed = parseJSON(data.content[0].text);
   parsed.overall = calcOverall(parsed.scores);
   return { model: 'Claude', ...parsed };
@@ -138,6 +179,7 @@ async function callOpenAI(title, description, source) {
     })
   });
   const data = await res.json();
+  if (!data.choices?.[0]?.message?.content) throw new Error(`ChatGPT returned no text (${data.error?.message || res.status})`);
   const parsed = parseJSON(data.choices[0].message.content);
   parsed.overall = calcOverall(parsed.scores);
   return { model: 'ChatGPT', ...parsed };
@@ -146,19 +188,35 @@ async function callOpenAI(title, description, source) {
 
 async function callGemini(title, description, source) {
   const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${process.env.GEMINI_KEY}`,
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': process.env.GEMINI_KEY,
+      },
       body: JSON.stringify({
         contents: [{ parts: [{ text: buildScoringPrompt('gemini') + `\n\nTitle: ${title}\nSource: ${source}\nDescription: ${description}` }] }],
-        generationConfig: { maxOutputTokens: 2000, temperature: 0.1 }
+        /*
+         * 2.5 is a thinking model and reasoning tokens are drawn from
+         * maxOutputTokens before any text is emitted. Without a zero thinking
+         * budget the call finishes as MAX_TOKENS with no parts at all, which
+         * reads as the model declining to answer.
+         */
+        generationConfig: {
+          maxOutputTokens: 2000,
+          temperature: 0.1,
+          thinkingConfig: { thinkingBudget: 0 },
+        }
       })
     }
   );
   const data = await res.json();
-  console.log('Gemini raw response:', JSON.stringify(data).slice(0, 300));
-  if (!data.candidates?.[0]?.content?.parts?.[0]?.text) throw new Error(`Gemini bad response: ${JSON.stringify(data).slice(0,200)}`);
+  const candidate = data.candidates?.[0];
+  if (!candidate?.content?.parts?.[0]?.text) {
+    const detail = data.error?.message || candidate?.finishReason || JSON.stringify(data).slice(0, 200);
+    throw new Error(`Gemini returned no text (${detail})`);
+  }
   const parsed = parseJSON(data.candidates[0].content.parts[0].text);
   parsed.overall = calcOverall(parsed.scores);
   return { model: 'Gemini', ...parsed };
@@ -177,6 +235,7 @@ async function callDeepSeek(title, description, source) {
     })
   });
   const data = await res.json();
+  if (!data.choices?.[0]?.message?.content) throw new Error(`DeepSeek returned no text (${data.error?.message || res.status})`);
   const parsed = parseJSON(data.choices[0].message.content);
   parsed.overall = calcOverall(parsed.scores);
   return { model: 'DeepSeek', ...parsed };
@@ -195,24 +254,26 @@ exports.handler = async function(event) {
     const { title, description, source } = JSON.parse(event.body || '{}');
     if (!title) return { statusCode:400, headers, body: JSON.stringify({ error:'title required' }) };
 
-    // Fire all 5 in parallel — graceful degradation if any fail
-    const [claude, chatgpt, gemini, deepseek] = await Promise.allSettled([
+    // Fire all models in parallel — graceful degradation if any fail
+    const settled = await Promise.allSettled([
       callClaude(title, description||'', source||''),
       callOpenAI(title, description||'', source||''),
       callGemini(title, description||'', source||''),
       callDeepSeek(title, description||'', source||''),
     ]);
 
-    const results = [claude, chatgpt, gemini, deepseek]
+    const results = settled
       .filter(r => r.status === 'fulfilled')
       .map(r => r.value);
 
-    // Log failures for debugging
-    [claude, chatgpt, gemini, deepseek].forEach((r, i) => {
-      if (r.status === 'rejected') {
-        console.error(`Model ${i} failed:`, r.reason?.message || r.reason);
-      }
-    });
+    const models_missing = settled
+      .map((r, i) => ({ result: r, model: MODEL_NAMES[i] }))
+      .filter(({ result }) => result.status === 'rejected')
+      .map(({ result, model }) => {
+        const error = describeFailure(result.reason);
+        console.error(`${model} failed:`, error);
+        return { model, error };
+      });
 
     if (!results.length) throw new Error('All models failed');
 
@@ -239,6 +300,8 @@ exports.handler = async function(event) {
         dimension_spreads,
         most_contested: dimension_spreads[0],
         models_count: results.length,
+        models_expected: MODEL_NAMES.length,
+        models_missing,
       }),
     };
 
