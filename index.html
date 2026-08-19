@@ -1626,13 +1626,15 @@ function scoreColor(score) {
 }
 
 function renderMultiAnalysis(data, container) {
-  const { models, spread, perspective_consensus, dimension_spreads } = data;
+  const { models, spread, perspective_consensus, dimension_spreads, models_missing } = data;
+  const missing = models_missing || [];
   container.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:0;border-top:0.5px solid var(--border);padding-top:16px;margin-top:8px;">
       <div style="margin-bottom:16px;">
         <div style="font-size:9px;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);margin-bottom:6px;">Cross-AI Clarity Score</div>
-        <div style="font-size:12px;color:var(--muted);line-height:1.5;">Five minds. One article. <span style="color:${spread.color};font-style:italic;">${spread.label}</span></div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.5;">${models.length} minds. One article. <span style="color:${spread.color};font-style:italic;">${spread.label}</span></div>
         <div style="font-size:11px;color:var(--muted);line-height:1.55;margin-top:4px;font-style:italic;opacity:0.8;">${spread.desc}</div>
+        ${missing.length ? `<div style="font-size:10px;color:#8A4A3A;line-height:1.5;margin-top:6px;">Did not answer: ${missing.map(m => m.model).join(', ')} — the spread above is narrower than a full reading would be.</div>` : ''}
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;">
         ${models.map(m => {

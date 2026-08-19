@@ -77,7 +77,7 @@ async function analyzeHeadline(article) {
 
     const overalls = data.models.map(m => m.overall || 50);
     const spreadVal = Math.max(...overalls) - Math.min(...overalls);
-    const spread = spreadVal < 15 ? { desc: 'Five minds largely agree.', color: '#3A7A4A' }
+    const spread = spreadVal < 15 ? { desc: `${data.models.length} minds largely agree.`, color: '#3A7A4A' }
       : spreadVal < 30 ? { desc: 'Models find different things worth noting.', color: '#7A7A4A' }
       : spreadVal < 45 ? { desc: 'Significant disagreement. The debate itself is the signal.', color: '#8A4A3A' }
       : { desc: 'Not a warning — an invitation. Read as a judge reads a contested case.', color: '#8A3A6A' };
