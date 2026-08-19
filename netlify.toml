@@ -1,0 +1,28 @@
+[build]
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[functions."generate-feed"]
+  timeout = 300
+
+[functions."universe-feed"]
+  timeout = 30
+
+[functions."forum-council-batch-background"]
+  timeout = 900
+
+[[plugins]]
+  package = "@netlify/plugin-functions-install-core"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[scheduled-functions]]
+  name = "generate-feed"
+  cron = "*/15 * * * *"

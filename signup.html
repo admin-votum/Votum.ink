@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="i18n.js" defer></script>
+<title>Sign up — Votum</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #F7F5F0; --surface: #FFFFFF; --surface2: #F0EDE6;
+  --border: rgba(0,0,0,0.08); --border2: rgba(0,0,0,0.13);
+  --text: #1A1A18; --muted: #6B6B65; --ink: #1A1A18;
+  --dem: #3A6B9E; --rep: #B94040;
+  --green: #7A8A6A; --green-bg: rgba(122,138,106,0.08);
+}
+[data-theme="dark"] {
+  --bg: #0E0E0C; --surface: #161614; --surface2: #1E1E1B;
+  --border: rgba(255,255,255,0.06); --border2: rgba(255,255,255,0.11);
+  --text: #EDEAE2; --muted: #7A7A72; --ink: #EDEAE2;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; display: flex; flex-direction: column;
+  transition: background 0.3s, color 0.3s;
+}
+
+header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px; height: 52px;
+  border-bottom: 0.5px solid var(--border2);
+  background: var(--surface); flex-shrink: 0;
+}
+.wordmark {
+  font-family: 'EB Garamond', serif; font-size: 22px; font-weight: 500;
+  color: var(--ink); display: flex; align-items: baseline; gap: 8px; text-decoration: none;
+}
+.wordmark-dot { width:5px; height:5px; border-radius:50%; background:var(--ink); margin-bottom:2px; flex-shrink:0; }
+.wordmark-sub { font-family:'Inter',sans-serif; font-size:11px; font-weight:300; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); }
+.nav-link { font-size:12px; color:var(--muted); text-decoration:none; letter-spacing:0.04em; transition:color 0.15s; }
+.nav-link:hover { color:var(--text); }
+
+/* LAYOUT */
+.page-wrap {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 1000px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 60px 28px 80px;
+  gap: 80px;
+  align-items: start;
+}
+
+/* LEFT — VALUE PROP */
+.value-side { padding-top: 8px; }
+
+.value-label {
+  font-size: 10px; text-transform: uppercase;
+  letter-spacing: 0.14em; color: var(--muted); margin-bottom: 14px;
+}
+
+.value-title {
+  font-family: 'EB Garamond', serif;
+  font-size: 36px; font-weight: 500;
+  line-height: 1.15; color: var(--text);
+  margin-bottom: 16px;
+}
+
+.value-sub {
+  font-size: 14px; color: var(--muted);
+  line-height: 1.7; margin-bottom: 32px;
+  max-width: 360px;
+}
+
+.plan-cards { display: flex; flex-direction: column; gap: 12px; }
+
+.plan-card {
+  border: 0.5px solid var(--border2);
+  border-radius: 10px; padding: 18px 20px;
+  cursor: pointer; transition: all 0.15s;
+  position: relative;
+}
+
+.plan-card.selected {
+  border-color: var(--ink);
+  background: var(--surface);
+}
+
+.plan-card-header {
+  display: flex; align-items: baseline;
+  justify-content: space-between; margin-bottom: 10px;
+}
+
+.plan-name {
+  font-size: 13px; font-weight: 500;
+  color: var(--text); letter-spacing: 0.02em;
+}
+
+.plan-price {
+  font-family: 'EB Garamond', serif;
+  font-size: 22px; font-weight: 500; color: var(--text);
+}
+
+.plan-price span {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px; font-weight: 300; color: var(--muted);
+}
+
+.plan-features { display: flex; flex-direction: column; gap: 5px; }
+
+.plan-feature {
+  font-size: 12px; color: var(--muted);
+  display: flex; align-items: center; gap: 8px;
+}
+
+.plan-feature::before {
+  content: '✓'; color: var(--green);
+  font-weight: 500; flex-shrink: 0;
+}
+
+.plan-feature.locked::before { content: '🔒'; font-size: 10px; }
+.plan-feature.locked { opacity: 0.5; }
+
+.pro-badge-inline {
+  font-size: 9px; font-family: 'Inter', sans-serif;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 20px;
+  background: linear-gradient(135deg, #2C2C28, #4A4A44);
+  color: #E8D5A3; font-weight: 500; margin-left: 6px;
+}
+
+.plan-selected-indicator {
+  position: absolute; top: 16px; right: 16px;
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 1.5px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+
+.plan-card.selected .plan-selected-indicator {
+  background: var(--ink); border-color: var(--ink);
+}
+
+.plan-card.selected .plan-selected-indicator::after {
+  content: ''; width: 6px; height: 6px;
+  border-radius: 50%; background: var(--bg);
+}
+
+/* RIGHT — FORM */
+.form-side {}
+
+.form-title {
+  font-family: 'EB Garamond', serif;
+  font-size: 24px; font-weight: 500;
+  color: var(--text); margin-bottom: 24px;
+}
+
+.form-group { margin-bottom: 16px; }
+
+.form-label {
+  display: block; font-size: 11px;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 6px;
+}
+
+.form-input {
+  width: 100%; padding: 10px 14px;
+  background: var(--surface);
+  border: 0.5px solid var(--border2);
+  border-radius: 6px; font-size: 14px;
+  font-family: 'Inter', sans-serif;
+  color: var(--text); outline: none;
+  transition: border-color 0.15s;
+}
+
+.form-input:focus { border-color: var(--ink); }
+.form-input::placeholder { color: var(--muted); }
+
+.form-divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 20px 0; font-size: 11px; color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+.form-divider::before, .form-divider::after {
+  content: ''; flex: 1; height: 0.5px; background: var(--border2);
+}
+
+.plan-summary {
+  background: var(--surface2);
+  border: 0.5px solid var(--border2);
+  border-radius: 8px; padding: 14px 16px;
+  margin-bottom: 20px;
+  display: flex; justify-content: space-between;
+  align-items: center;
+}
+
+.plan-summary-name { font-size: 13px; color: var(--text); font-weight: 500; }
+.plan-summary-price { font-family: 'EB Garamond', serif; font-size: 18px; color: var(--text); }
+
+.submit-btn {
+  width: 100%; padding: 13px;
+  background: var(--ink); color: var(--bg);
+  border: none; border-radius: 8px;
+  font-size: 13px; font-family: 'Inter', sans-serif;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  cursor: pointer; transition: opacity 0.15s;
+  margin-bottom: 12px;
+}
+
+.submit-btn:hover { opacity: 0.85; }
+
+.form-note {
+  font-size: 11px; color: var(--muted);
+  text-align: center; line-height: 1.6;
+  letter-spacing: 0.02em;
+}
+
+.form-note a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+
+.signin-link {
+  text-align: center; margin-top: 20px;
+  font-size: 12px; color: var(--muted);
+}
+
+.signin-link a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+
+/* WAITLIST MODE */
+.waitlist-success {
+  display: none;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.waitlist-icon {
+  font-family: 'EB Garamond', serif;
+  font-size: 48px; color: var(--text);
+  opacity: 0.3; margin-bottom: 16px;
+}
+
+.waitlist-title {
+  font-family: 'EB Garamond', serif;
+  font-size: 28px; font-weight: 500;
+  color: var(--text); margin-bottom: 10px;
+}
+
+.waitlist-sub {
+  font-size: 13px; color: var(--muted); line-height: 1.6;
+}
+
+.wordmark-lambda { font-weight:100;
+  font-family: 'EB Garamond', serif;
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--ink);
+  opacity: 0.7;
+  margin-right: 2px;
+}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@100&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header>
+  <a class="wordmark" href="index.html">
+    λ Votum <span class="wordmark-sub">ink</span>
+  </a>
+  <a class="nav-link" href="index.html">← Back to map</a>
+</header>
+
+<div class="page-wrap">
+
+  <!-- LEFT — VALUE PROP -->
+  <div class="value-side">
+    <div class="value-label">Votum · Plans</div>
+    <div class="value-title">Bias-free intelligence.<br>Your terms.</div>
+    <div class="value-sub">Start with the full US map, news feed, and The Point — free, forever. Upgrade to Pro for global intelligence across 190 countries.</div>
+
+    <div class="plan-cards">
+
+      <div class="plan-card" id="plan-free" onclick="selectPlan('free')">
+        <div class="plan-selected-indicator" id="ind-free"></div>
+        <div class="plan-card-header">
+          <div class="plan-name">Free</div>
+          <div class="plan-price">$0 <span>/ forever</span></div>
+        </div>
+        <div class="plan-features">
+          <div class="plan-feature">Interactive US electoral map</div>
+          <div class="plan-feature">Live news feed — all 50 states</div>
+          <div class="plan-feature">The Point — AI article distillation</div>
+          <div class="plan-feature">Source bias labeling</div>
+          <div class="plan-feature">2026 Senate poll tracker</div>
+          <div class="plan-feature">Dark mode</div>
+        </div>
+      </div>
+
+      <div class="plan-card selected" id="plan-pro" onclick="selectPlan('pro')">
+        <div class="plan-selected-indicator" id="ind-pro"></div>
+        <div class="plan-card-header">
+          <div class="plan-name">Pro <span class="pro-badge-inline">Pro</span></div>
+          <div class="plan-price">$7 <span>/ month</span></div>
+        </div>
+        <div class="plan-features">
+          <div class="plan-feature">Everything in Free</div>
+          <div class="plan-feature">World map — 190 countries</div>
+          <div class="plan-feature">Global news feed per country</div>
+          <div class="plan-feature">The Point — international edition</div>
+          <div class="plan-feature">Cross-border coverage analysis</div>
+          <div class="plan-feature">Counter story surfacing globally</div>
+          <div class="plan-feature">Early access to new features</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- RIGHT — FORM -->
+  <div class="form-side">
+
+    <div id="form-wrap">
+      <div class="form-title">Create your account</div>
+
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" id="email-input" placeholder="you@example.com">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" id="password-input" placeholder="8+ characters">
+      </div>
+
+      <div class="form-divider">your plan</div>
+
+      <div class="plan-summary" id="plan-summary">
+        <div class="plan-summary-name" id="summary-name">Votum Pro</div>
+        <div class="plan-summary-price" id="summary-price">$7 / mo</div>
+      </div>
+
+      <button class="submit-btn" id="submit-btn" onclick="handleSubmit()">
+        <span id="btn-label">Continue to payment</span>
+      </button>
+
+      <div class="form-note">
+        By signing up you agree to our <a href="about.html">terms</a>. 
+        Cancel anytime. Payments processed securely via Stripe.
+        <br><br>
+        🔒 Your data is never sold or used for advertising.
+      </div>
+
+      <div class="signin-link">
+        Already have an account? <a href="#">Sign in</a>
+      </div>
+    </div>
+
+    <div class="waitlist-success" id="success-wrap">
+      <div class="waitlist-icon">V</div>
+      <div class="waitlist-title">You're on the list.</div>
+      <div class="waitlist-sub">
+        We'll email you at <strong id="success-email"></strong> when your account is ready.<br><br>
+        Votum Pro is launching soon. You'll be among the first.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let selectedPlan = 'pro';
+
+function selectPlan(plan) {
+  selectedPlan = plan;
+  document.getElementById('plan-free').classList.toggle('selected', plan === 'free');
+  document.getElementById('plan-pro').classList.toggle('selected', plan === 'pro');
+
+  if (plan === 'pro') {
+    document.getElementById('summary-name').textContent = 'Votum Pro';
+    document.getElementById('summary-price').textContent = '$7 / mo';
+    document.getElementById('btn-label').textContent = 'Continue to payment';
+  } else {
+    document.getElementById('summary-name').textContent = 'Votum Free';
+    document.getElementById('summary-price').textContent = '$0';
+    document.getElementById('btn-label').textContent = 'Create free account';
+  }
+}
+
+async function handleSubmit() {
+  const email = document.getElementById('email-input').value.trim();
+  const password = document.getElementById('password-input').value;
+
+  if (!email || !email.includes('@')) {
+    document.getElementById('email-input').focus();
+    document.getElementById('email-input').style.borderColor = '#B94040';
+    return;
+  }
+
+  if (password.length < 8) {
+    document.getElementById('password-input').focus();
+    document.getElementById('password-input').style.borderColor = '#B94040';
+    return;
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.textContent = 'Opening checkout...';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/.netlify/functions/create-checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, plan: selectedPlan }),
+    });
+
+    const data = await res.json();
+
+    if (data.url) {
+      window.location.href = data.url;
+    } else {
+      throw new Error(data.error || 'No checkout URL returned');
+    }
+  } catch(err) {
+    console.error('Checkout error:', err);
+    btn.textContent = 'Get started →';
+    btn.disabled = false;
+    // Fallback to waitlist
+    document.getElementById('form-wrap').style.display = 'none';
+    document.getElementById('success-wrap').style.display = 'block';
+    document.getElementById('success-email').textContent = email;
+  }
+}
+
+// Dark mode — follow system preference on signup page
+const toggle = document.createElement('button');
+let dark = localStorage.getItem('votum-theme') === 'dark';
+if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+</script>
+</body>
+</html>

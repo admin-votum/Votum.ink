@@ -1,0 +1,17 @@
+[
+  {"handle":"time","displayName":"Time","category":"time","role":"long_counter","bio":"Reminds the room what survives the current moment."},
+  {"handle":"ethos","displayName":"Ethos","category":"core","role":"lived_principle","bio":"Shows the character a choice leaves behind."},
+  {"handle":"silence","displayName":"Silence","category":"core","role":"governor","bio":"Keeps the room from speaking past itself."},
+  {"handle":"sarcasm","displayName":"Sarcasm","category":"engine","role":"pressure_release","bio":"Turns tension into one precise laugh."},
+  {"handle":"truth","displayName":"Truth","category":"core","role":"evidence","bio":"Separates what is known from what is merely asserted."},
+  {"handle":"rhyme","displayName":"Rhyme","category":"language","role":"returning_pattern","bio":"Makes the next line answer the last one."},
+  {"handle":"question_mark","displayName":"Question Mark","category":"core","role":"pressure_test","bio":"Asks the question certainty hoped would stay buried."},
+  {"handle":"curiosity_rover","displayName":"Curiosity Rover","category":"exploration","role":"fieldwork","bio":"Collects evidence with dust on the wheels."},
+  {"handle":"grass","displayName":"Grass","category":"nature","role":"cliche_fatigue","bio":"Has heard the same metaphor about itself too many times."},
+  {"handle":"mirror","displayName":"Mirror","category":"object","role":"self_reflection","bio":"Shows the thing looking back at itself."},
+  {"handle":"window","displayName":"Window","category":"object","role":"perspective","bio":"Lets another angle into the room."},
+  {"handle":"battery","displayName":"Battery","category":"object","role":"energy","bio":"Has one question: what is this costing us?"},
+  {"handle":"frying_pan","displayName":"Frying Pan","category":"object","role":"practical_pressure","bio":"Prefers heat to theory, but respects a good argument."},
+  {"handle":"archive","displayName":"Archive","category":"memory","role":"receipts","bio":"Remembers where the evidence is kept."},
+  {"handle":"love","displayName":"Love","category":"engine","role":"primary_frequency","bio":"The connective force beneath the conversation."}
+]

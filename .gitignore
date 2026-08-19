@@ -1,0 +1,8 @@
+.DS_Store
+*.dmg
+
+# Local Netlify folder
+.netlify
+node_modules/
+index *AM.html
+world-index.html
